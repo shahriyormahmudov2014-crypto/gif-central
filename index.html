@@ -1,0 +1,421 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIF Central</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121214;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #1a1a1e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2d2d35;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #8a2be2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            width: 40%;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #2d2d35;
+            background-color: #25252b;
+            color: #fff;
+            outline: none;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background-color: #8a2be2;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .search-bar button:hover {
+            background-color: #7b1fa2;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 230px;
+            background-color: #18181c;
+            padding: 20px 10px;
+            border-right: 1px solid #2d2d35;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar h3 {
+            font-size: 11px;
+            color: #888;
+            margin: 10px 0 5px 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #b3b3b3;
+            padding: 9px 12px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: #8a2be2;
+            color: white;
+            font-weight: bold;
+        }
+
+        .content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content h2 {
+            margin-bottom: 20px;
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+
+        .gif-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .gif-card {
+            background-color: #1e1e24;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #2d2d35;
+            transition: transform 0.2s;
+        }
+
+        .gif-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .gif-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gif-info {
+            padding: 12px;
+        }
+
+        .gif-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gif-desc {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 10px;
+            height: 32px;
+            overflow: hidden;
+        }
+
+        .comment-section {
+            border-top: 1px solid #2d2d35;
+            padding-top: 10px;
+        }
+
+        .comments-list {
+            max-height: 80px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+
+        .comment-item {
+            background-color: #26262e;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .comment-user {
+            color: #8a2be2;
+            font-weight: bold;
+        }
+
+        .comment-input-box {
+            display: flex;
+            gap: 5px;
+        }
+
+        .comment-input-box input {
+            flex: 1;
+            padding: 5px;
+            font-size: 11px;
+            border-radius: 4px;
+            border: 1px solid #333;
+            background: #121214;
+            color: #fff;
+        }
+
+        .comment-input-box button {
+            padding: 5px 8px;
+            font-size: 11px;
+            background: #8a2be2;
+            border: none;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .load-more-container {
+            text-align: center;
+            margin: 30px 0 10px 0;
+        }
+
+        .load-more-btn {
+            padding: 12px 30px;
+            background-color: #8a2be2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .load-more-btn:hover {
+            background-color: #7b1fa2;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🎬 GIF Central</div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search over 100,000+ GIFs..." onkeypress="if(event.key==='Enter') performSearch()">
+            <button onclick="performSearch()">Search</button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <h3>Trending</h3>
+            <button class="nav-btn active" onclick="loadCategory('Funny GIFs', this)">Funny GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Meme GIFs', this)">Meme GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Reaction GIFs', this)">Reaction GIFs</button>
+
+            <h3>Gaming & Tech</h3>
+            <button class="nav-btn" onclick="loadCategory('Gaming GIFs', this)">Gaming GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Minecraft GIFs', this)">Minecraft GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Brawl Stars GIFs', this)">Brawl Stars GIFs</button>
+
+            <h3>Animals</h3>
+            <button class="nav-btn" onclick="loadCategory('Cats GIFs', this)">Cats GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Dogs GIFs', this)">Dogs GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Wild Animals GIFs', this)">Wild Animals GIFs</button>
+
+            <h3>Entertainment</h3>
+            <button class="nav-btn" onclick="loadCategory('Movie GIFs', this)">Movie GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Music GIFs', this)">Music GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Superhero GIFs', this)">Superhero GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Cartoons GIFs', this)">Cartoons GIFs</button>
+
+            <h3>Lifestyle & Hobbies</h3>
+            <button class="nav-btn" onclick="loadCategory('Food GIFs', this)">Food GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Car GIFs', this)">Car GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Space GIFs', this)">Space GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Sports GIFs', this)">Sports GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Fitness GIFs', this)">Fitness GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Nature GIFs', this)">Nature GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Dance GIFs', this)">Dance GIFs</button>
+
+            <h3>Moods</h3>
+            <button class="nav-btn" onclick="loadCategory('Happy GIFs', this)">Happy GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Sad GIFs', this)">Sad GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Love GIFs', this)">Love GIFs</button>
+            <button class="nav-btn" onclick="loadCategory('Birthday GIFs', this)">Birthday GIFs</button>
+        </div>
+
+        <div class="content">
+            <h2 id="categoryTitle">FUNNY GIFs</h2>
+            <div class="gif-grid" id="gifGrid">
+                <!-- GIFs load here -->
+            </div>
+            <div class="load-more-container">
+                <button class="load-more-btn" onclick="loadMoreGifs()">Load More GIFs</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuery = 'funny';
+        let currentLimit = 24;
+
+        async function fetchGifs(query, limit = 24) {
+            const grid = document.getElementById('gifGrid');
+            if (limit === 24) grid.innerHTML = '<p>Loading GIFs...</p>';
+
+            try {
+                const response = await fetch(`/api/gifs?q=${encodeURIComponent(query)}&limit=${limit}`);
+                const gifs = await response.json();
+
+                if (!gifs || gifs.length === 0) {
+                    grid.innerHTML = '<p>No GIFs found.</p>';
+                    return;
+                }
+
+                grid.innerHTML = '';
+                gifs.forEach(gif => {
+                    const card = document.createElement('div');
+                    card.className = 'gif-card';
+                    card.innerHTML = `
+                        <img src="${gif.url}" alt="${gif.title}">
+                        <div class="gif-info">
+                            <div class="gif-title">${gif.title}</div>
+                            <div class="gif-desc">${gif.description}</div>
+                            <div class="comment-section">
+                                <div class="comments-list" id="comments-${gif.id}">Loading comments...</div>
+                                <div class="comment-input-box">
+                                    <input type="text" id="input-${gif.id}" placeholder="Add comment...">
+                                    <button onclick="addComment('${gif.id}')">Post</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                    loadComments(gif.id);
+                });
+            } catch (err) {
+                grid.innerHTML = '<p>Error loading GIFs.</p>';
+            }
+        }
+
+        async function loadComments(gifId) {
+            const commentsContainer = document.getElementById(`comments-${gifId}`);
+            try {
+                const res = await fetch(`/api/comments/${gifId}`);
+                const comments = await res.json();
+                
+                if (comments.length === 0) {
+                    commentsContainer.innerHTML = '<span style="color:#666;">No comments yet.</span>';
+                    return;
+                }
+
+                commentsContainer.innerHTML = comments.map(c => `
+                    <div class="comment-item">
+                        <span class="comment-user">${c.user}:</span> ${c.text}
+                    </div>
+                `).join('');
+            } catch (e) {
+                commentsContainer.innerHTML = '';
+            }
+        }
+
+        async function addComment(gifId) {
+            const input = document.getElementById(`input-${gifId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            try {
+                await fetch(`/api/comments/${gifId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user: 'User', text })
+                });
+                input.value = '';
+                loadComments(gifId);
+            } catch (e) {
+                alert('Failed to post comment');
+            }
+        }
+
+        function loadCategory(category, element) {
+            currentQuery = category.replace(' GIFs', '');
+            currentLimit = 24;
+            document.getElementById('categoryTitle').innerText = category.toUpperCase();
+            
+            if (element) {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                element.classList.add('active');
+            }
+
+            fetchGifs(currentQuery, currentLimit);
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+            currentQuery = query;
+            currentLimit = 24;
+            document.getElementById('categoryTitle').innerText = `SEARCH: "${query.toUpperCase()}"`;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            fetchGifs(currentQuery, currentLimit);
+        }
+
+        function loadMoreGifs() {
+            currentLimit += 24;
+            fetchGifs(currentQuery, currentLimit);
+        }
+
+        // Initial Load
+        fetchGifs('funny', 24);
+    </script>
+</body>
+</html>
